@@ -5411,6 +5411,7 @@ function renderPopup(){
 }
 function openPromoPopup(){
  const popup=el('ysPromoPopup');if(!popup)return;
+ setupPopupControls();
  let dismissed=false;try{dismissed=sessionStorage.getItem('ysPromoPopupDismissed')==='1';}catch(_){}
  if(dismissed)return;
  popup.classList.add('is-open');popup.setAttribute('aria-hidden','false');renderPopup();
@@ -5420,9 +5421,14 @@ function closePromoPopup(){
  popup.classList.remove('is-open');popup.setAttribute('aria-hidden','true');
  try{sessionStorage.setItem('ysPromoPopupDismissed','1');}catch(_){}
 }
-el('ysPromoPopupClose')?.addEventListener('click',closePromoPopup);
-el('ysPromoPopup')?.addEventListener('click',e=>{if(e.target===el('ysPromoPopup'))closePromoPopup();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el('ysPromoPopup')?.classList.contains('is-open'))closePromoPopup();});
+let popupControlsReady=false;
+function setupPopupControls(){
+ if(popupControlsReady||!el('ysPromoPopupClose')||!el('ysPromoPopup'))return;
+ el('ysPromoPopupClose').addEventListener('click',closePromoPopup);
+ el('ysPromoPopup').addEventListener('click',e=>{if(e.target===el('ysPromoPopup'))closePromoPopup();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el('ysPromoPopup')?.classList.contains('is-open'))closePromoPopup();});
+ popupControlsReady=true;
+}
 
 function show(i){active=(i+slides.length)%slides.length;render();resetTimer();}
 function resetTimer(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden){active=(active+1)%slides.length;render();}},5000);}
