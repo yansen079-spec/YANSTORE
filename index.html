@@ -311,6 +311,30 @@ align-items:center;justify-content:center;font-weight:950;font-size:16px;margin-
 @media(max-width:600px){#ysPromoPopup{padding:12px}#ysPromoPopup .ysp-dialog{border-radius:18px}#ysPromoPopup .ysp-top{padding:12px 14px}#ysPromoPopup .ysp-stage{aspect-ratio:4/5;min-height:0}#ysPromoPopup .ysp-slide img{object-fit:cover}#ysPromoPopup .ysp-copy{padding:25px 22px}#ysPromoPopup .ysp-copy strong{font-size:clamp(25px,8vw,38px)}#ysPromoPopup .ysp-arrow{width:32px;height:32px}#ysPromoPopup .ysp-bottom{padding:11px 14px}}
 @media(prefers-reduced-motion:reduce){#ysPromoPopup .ysp-dialog{animation:none}#ysPromoPopup .ysp-slide{transition:none}}
 </style>
+
+<style id="ys-footer-social-style">
+footer .footgrid{grid-template-columns:1.45fr .8fr .95fr 1.05fr 1.55fr;gap:25px;align-items:start}
+footer .footgrid>div{min-width:0}
+footer .footgrid a{color:inherit;text-decoration:none}
+footer .footgrid a:hover{color:#8ecbff}
+.ys-footer-social-intro{font-size:12px!important;line-height:1.6;color:#9ba9bb}
+.ys-social-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.ys-social-link{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.045);color:#eef5ff!important;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+a.ys-social-link:hover{background:rgba(65,145,220,.14);border-color:rgba(116,190,255,.45);transform:translateY(-2px)}
+.ys-social-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:rgba(255,255,255,.09)}
+.ys-social-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ys-social-dot{fill:currentColor;stroke:none}
+.ys-social-link>span:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0}
+.ys-social-link strong{font-size:11px;line-height:1.2}
+.ys-social-link small{font-size:9px;color:#aebbd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ys-social-link>b,.ys-social-soon{margin-left:auto;color:#9bb8d5;font-size:11px;flex:none}
+.ys-social-soon{font-size:9px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.08)}
+.ys-social-link.is-coming{opacity:.78}
+@media(max-width:1000px){footer .footgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){footer .footgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.ys-footer-brand,.ys-footer-social{grid-column:1/-1}.ys-social-grid{max-width:460px}}
+@media(max-width:380px){.ys-social-grid{grid-template-columns:1fr}.ys-social-link{padding:9px}}
+@media(prefers-reduced-motion:reduce){.ys-social-link{transition:none}}
+</style>
 </head>
 <body>
 <nav class="nav">
@@ -561,10 +585,20 @@ align-items:center;justify-content:center;font-weight:950;font-size:16px;margin-
 </section>
 <footer id="cara-order">
 <div class="wrap footgrid">
-<div><div class="brand">YAN<b>STORE</b></div><p>Store digital untuk kebutuhan premium kamu.</p><p>© 2026 Yanstore.</p></div>
-<div><h4>QUICK LINK</h4><p>Produk</p><p>Cara Order</p><p>Kategori</p></div>
+<div class="ys-footer-brand"><div class="brand">YAN<b>STORE</b></div><p>Store digital untuk kebutuhan premium kamu.</p><p>© 2026 Yanstore.</p></div>
+<div><h4>QUICK LINK</h4><p><a href="#produk">Produk</a></p><p><a href="#bantuan">Cara Order</a></p><p><a href="#kategori">Kategori</a></p></div>
 <div><h4>KEUNGGULAN</h4><p>⚡ Harga hemat</p><p>⚡ Proses cepat</p><p>⚡ Support admin</p></div>
-<div><h4>HUBUNGI KAMI</h4><p>WhatsApp 085783984748</p><p><button class="adminlink" id="footerAdmin">Admin</button></p></div>
+<div><h4>HUBUNGI KAMI</h4><p><a href="https://wa.me/6285783984748" target="_blank" rel="noopener noreferrer">WhatsApp 085783984748 ↗</a></p><p><button class="adminlink" id="footerAdmin">Admin</button></p></div>
+<div class="ys-footer-social">
+<h4>FOLLOW US</h4>
+<p class="ys-footer-social-intro">Ikuti media sosial YANSTORE untuk promo dan info terbaru.</p>
+<div class="ys-social-grid">
+<a class="ys-social-link ys-social-instagram" href="https://www.instagram.com/yanstore_appprem/" target="_blank" rel="noopener noreferrer" aria-label="Instagram YANSTORE"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="ys-social-dot" cx="17.5" cy="6.5" r="1"/></svg></span><span><strong>Instagram</strong><small>@yanstore_appprem</small></span><b aria-hidden="true">↗</b></a>
+<a class="ys-social-link ys-social-threads" href="https://www.threads.net/@yanstore_appprem" target="_blank" rel="noopener noreferrer" aria-label="Threads YANSTORE"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.3 8.5c-.7-3.2-2.9-5-6.2-5-4.4 0-7.1 3.2-7.1 8.2 0 5.2 2.6 8.8 7.1 8.8 3.7 0 6.1-2 6.1-5.2 0-2.8-1.8-4.4-4.8-4.4-2.1 0-3.5 1-3.5 2.6 0 1.4 1.1 2.3 2.6 2.3 1.8 0 3-1.3 3.2-3.6.2-2.4-.8-4.2-2.9-4.8"/></svg></span><span><strong>Threads</strong><small>@yanstore_appprem</small></span><b aria-hidden="true">↗</b></a>
+<div class="ys-social-link ys-social-tiktok is-coming" aria-label="TikTok YANSTORE segera hadir"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3v11.2a4.2 4.2 0 1 1-3.3-4.1"/><path d="M14 3c.5 3.2 2.3 5.1 5.4 5.4"/></svg></span><span><strong>TikTok</strong><small>Segera hadir</small></span><span class="ys-social-soon">Soon</span></div>
+<div class="ys-social-link ys-social-facebook is-coming" aria-label="Facebook YANSTORE segera hadir"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-3H14V8c0-.9.4-1.5 1.7-1.5h1.9V3.8c-.8-.1-1.7-.2-2.6-.2-2.8 0-4.6 1.7-4.6 4.8v1.6H7.5v3h2.9v8"/></svg></span><span><strong>Facebook</strong><small>Segera hadir</small></span><span class="ys-social-soon">Soon</span></div>
+</div>
+</div>
 </div>
 </footer>
 <div class="modal" id="loginModal"><div class="panel" style="width:min(460px,100%)"><div class="panelhead"><div><h2>Login Admin</h2><div class="muted">Masukkan password admin.</div></div><button class="close" id="closeLogin">✕</button></div><form id="loginForm" style="margin-top:18px"><div class="field"><label>Password</label><input id="adminPassword" required="" type="password"/></div><div id="loginError" style="display:none;color:#ffb2ba;margin-top:10px">Password salah.</div><div class="adminactions"><button class="btn primary" type="submit">Masuk</button></div></form></div></div>
