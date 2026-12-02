@@ -282,6 +282,35 @@ align-items:center;justify-content:center;font-weight:950;font-size:16px;margin-
 <script src="yanstore-promo-product-links.js?v=1" defer></script>
 <link rel="stylesheet" href="yanstore-blog.css?v=1"/>
 <link rel="stylesheet" href="yanstore-about.css?v=1"/>
+
+<style id="ys-promo-popup-styles">
+#ysPromoPopup{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(8,18,34,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#ysPromoPopup.is-open{display:flex}
+#ysPromoPopup .ysp-dialog{position:relative;width:min(820px,100%);overflow:hidden;border:1px solid #d7e7f5;border-radius:24px;background:#fff;color:#183957;box-shadow:0 28px 90px rgba(0,0,0,.32);animation:yspEnter .28s ease-out}
+#ysPromoPopup .ysp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid #e7eff7}
+#ysPromoPopup .ysp-brand{font-size:13px;font-weight:950;letter-spacing:.08em;color:#155b91}
+#ysPromoPopup .ysp-brand span{color:#12a5c7}
+#ysPromoPopup .ysp-close{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d8e5f0;border-radius:12px;background:#f3f8fc;color:#31536f;font-size:21px;cursor:pointer}
+#ysPromoPopup .ysp-stage{position:relative;aspect-ratio:16/8.5;min-height:230px;overflow:hidden;background:linear-gradient(135deg,#e8f5ff,#d8eaff)}
+#ysPromoPopup .ysp-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
+#ysPromoPopup .ysp-slide.is-active{opacity:1;pointer-events:auto}
+#ysPromoPopup .ysp-slide>a{position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;text-decoration:none}
+#ysPromoPopup .ysp-slide img{display:block;width:100%;height:100%;object-fit:cover}
+#ysPromoPopup .ysp-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;width:100%;height:100%;padding:clamp(24px,6vw,58px);background:radial-gradient(circle at 85% 15%,rgba(42,169,221,.32),transparent 35%),linear-gradient(120deg,#102e50,#176b9c 65%,#21a4b8)}
+#ysPromoPopup .ysp-copy strong{max-width:650px;font-size:clamp(27px,5vw,48px);font-weight:950;line-height:1.06;letter-spacing:-.04em}
+#ysPromoPopup .ysp-copy small{max-width:560px;font-size:clamp(13px,2vw,17px);line-height:1.6;color:#e6f5ff}
+#ysPromoPopup .ysp-cta{display:inline-flex;align-items:center;gap:9px;margin-top:5px;padding:12px 18px;border-radius:12px;background:#fff;color:#145581;font-size:13px;font-weight:900}
+#ysPromoPopup .ysp-arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:38px;height:38px;border:1px solid #ffffff80;border-radius:50%;background:#102f4dbb;color:#fff;font-size:23px;cursor:pointer}
+#ysPromoPopup .ysp-prev{left:13px}#ysPromoPopup .ysp-next{right:13px}
+#ysPromoPopup .ysp-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;color:#6b8298;font-size:12px}
+#ysPromoPopup .ysp-dots{display:flex;align-items:center;gap:7px}
+#ysPromoPopup .ysp-dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#c5d4e1;cursor:pointer}
+#ysPromoPopup .ysp-dots button.is-active{width:22px;background:#1686c5}
+#ysPromoPopup .ysp-hint{font-weight:700}
+@keyframes yspEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){#ysPromoPopup{padding:12px}#ysPromoPopup .ysp-dialog{border-radius:18px}#ysPromoPopup .ysp-top{padding:12px 14px}#ysPromoPopup .ysp-stage{aspect-ratio:4/5;min-height:0}#ysPromoPopup .ysp-slide img{object-fit:cover}#ysPromoPopup .ysp-copy{padding:25px 22px}#ysPromoPopup .ysp-copy strong{font-size:clamp(25px,8vw,38px)}#ysPromoPopup .ysp-arrow{width:32px;height:32px}#ysPromoPopup .ysp-bottom{padding:11px 14px}}
+@media(prefers-reduced-motion:reduce){#ysPromoPopup .ysp-dialog{animation:none}#ysPromoPopup .ysp-slide{transition:none}}
+</style>
 </head>
 <body>
 <nav class="nav">
@@ -5362,8 +5391,39 @@ else{const box=document.createElement('div');box.className='ys-promo-placeholder
 item.append(a);stage.append(item);
 const dot=document.createElement('button');dot.type='button';dot.className=i===active?'is-active':'';dot.setAttribute('aria-label','Tampilkan promo '+(i+1));dot.onclick=()=>show(i);dots.append(dot);
 });
+renderPopup();
 for(const [symbol,step,cls] of [['‹',-1,'ys-promo-prev'],['›',1,'ys-promo-next']]){const btn=document.createElement('button');btn.type='button';btn.className='ys-promo-arrow '+cls;btn.textContent=symbol;btn.setAttribute('aria-label',step<0?'Promo sebelumnya':'Promo berikutnya');btn.onclick=()=>show(active+step);stage.append(btn);}
 }
+
+function renderPopup(){
+ const stage=el('ysPromoPopupStage'),dots=el('ysPromoPopupDots');if(!stage||!dots)return;
+ stage.replaceChildren();dots.replaceChildren();
+ slides.forEach((p,i)=>{
+  const item=document.createElement('div');item.className='ysp-slide'+(i===active?' is-active':'');
+  const a=document.createElement('a');a.href=p.link||'#produk';
+  if(a.href.startsWith('http')&&new URL(a.href).origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer';}
+  if(p.image){const img=document.createElement('img');img.src=p.image;img.alt=p.title;img.loading=i===active?'eager':'lazy';a.append(img);}
+  else{const copy=document.createElement('div');copy.className='ysp-copy';const title=document.createElement('strong');title.textContent=p.title;const sub=document.createElement('small');sub.textContent=p.subtitle;const cta=document.createElement('span');cta.className='ysp-cta';cta.textContent='Lihat penawaran →';copy.append(title,sub,cta);a.append(copy);}
+  item.append(a);stage.append(item);
+  const dot=document.createElement('button');dot.type='button';dot.className=i===active?'is-active':'';dot.setAttribute('aria-label','Buka promo '+(i+1));dot.addEventListener('click',()=>show(i));dots.append(dot);
+ });
+ for(const [symbol,step,cls] of [['‹',-1,'ysp-prev'],['›',1,'ysp-next']]){const b=document.createElement('button');b.type='button';b.className='ysp-arrow '+cls;b.textContent=symbol;b.setAttribute('aria-label',step<0?'Promo sebelumnya':'Promo berikutnya');b.addEventListener('click',()=>show(active+step));stage.append(b);}
+}
+function openPromoPopup(){
+ const popup=el('ysPromoPopup');if(!popup)return;
+ let dismissed=false;try{dismissed=sessionStorage.getItem('ysPromoPopupDismissed')==='1';}catch(_){}
+ if(dismissed)return;
+ popup.classList.add('is-open');popup.setAttribute('aria-hidden','false');renderPopup();
+}
+function closePromoPopup(){
+ const popup=el('ysPromoPopup');if(!popup)return;
+ popup.classList.remove('is-open');popup.setAttribute('aria-hidden','true');
+ try{sessionStorage.setItem('ysPromoPopupDismissed','1');}catch(_){}
+}
+el('ysPromoPopupClose')?.addEventListener('click',closePromoPopup);
+el('ysPromoPopup')?.addEventListener('click',e=>{if(e.target===el('ysPromoPopup'))closePromoPopup();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el('ysPromoPopup')?.classList.contains('is-open'))closePromoPopup();});
+
 function show(i){active=(i+slides.length)%slides.length;render();resetTimer();}
 function resetTimer(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden){active=(active+1)%slides.length;render();}},5000);}
 const manifestUrl=base+'/storage/v1/object/public/'+bucket+'/'+manifest;
@@ -5388,7 +5448,7 @@ slides=clean;active=0;render();resetTimer();editor();msg('✅ Banner tersimpan o
 }catch(e){msg('❌ '+e.message);}finally{btn.disabled=false;}
 }
 el('ysPromoSave')?.addEventListener('click',save);
-load();resetTimer();
+load().then(()=>{if(!document.hidden){window.setTimeout(openPromoPopup,1400);}});resetTimer();
 })();
 </script><!-- YanStore Auto Stock Admin: requires supabase/yanstore-orders-inventory-foundation.sql -->
 <style id="ysStockAdminStyles">
@@ -6237,5 +6297,13 @@ load();resetTimer();
 @media(max-width:550px){#ysCategoryAdmin{padding:15px}#ysCategoryAdmin .ys-category-add button{width:100%}}
 </style>
 <script src="yanstore-categories.js?v=20261123-categories-1" defer></script>
+
+<div id="ysPromoPopup" aria-hidden="true">
+ <section class="ysp-dialog" role="dialog" aria-modal="true" aria-label="Promo spesial Yanstore">
+  <div class="ysp-top"><div class="ysp-brand">YAN<span>STORE</span> <span style="color:#8299ad;font-weight:700;letter-spacing:0"> • PROMO SPESIAL</span></div><button class="ysp-close" id="ysPromoPopupClose" type="button" aria-label="Tutup promo">×</button></div>
+  <div class="ysp-stage" id="ysPromoPopupStage"></div>
+  <div class="ysp-bottom"><span class="ysp-hint">Temukan penawaran pilihan Yanstore</span><div class="ysp-dots" id="ysPromoPopupDots"></div></div>
+ </section>
+</div>
 </body>
 </html>
