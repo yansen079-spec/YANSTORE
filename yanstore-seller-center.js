@@ -12,6 +12,7 @@
     {id:'finance',icon:'◉',name:'Laporan',hint:'Buka laporan penjualan yang sudah tersedia.'},
     {id:'reviews',icon:'☆',name:'Testimoni',hint:'Kelola ulasan pelanggan dan moderasi.'},
     {id:'promos',icon:'✦',name:'Promosi',hint:'Kelola promosi, badge, dan pengumuman.'},
+    {id:'social',icon:'◎',name:'Media Sosial',hint:'Atur tautan Instagram, Threads, TikTok, dan Facebook.'},
     {id:'tools',icon:'⚙',name:'Lainnya',hint:'Pengaturan serta fitur tambahan admin.'}
   ];
   let active='overview',pending=false;
@@ -26,6 +27,7 @@
     if(el.matches('input[type=hidden]'))return 'products';
     const id=el.id||'',classes=String(el.className||'');
     if(id==='ysPromoCenter'||classes.includes('ys-promo-center'))return 'promos';
+    if(id==='ysSocialSettings'||classes.includes('ys-social-settings'))return 'social';
     if(el.matches('a[href*="semi-auto-order"]'))return 'orders';
     if(el.matches('a[href*="sales/index"]'))return 'finance';
     if(/^(v6List|v6Msg|v6Name|v6Id)$/.test(id)||classes.includes('v6head')||classes.includes('v6grid')||classes.includes('v6actions')||classes.includes('v6list')||classes.includes('v6msg'))return 'products';

@@ -335,6 +335,18 @@ a.ys-social-link:hover{background:rgba(65,145,220,.14);border-color:rgba(116,190
 @media(max-width:380px){.ys-social-grid{grid-template-columns:1fr}.ys-social-link{padding:9px}}
 @media(prefers-reduced-motion:reduce){.ys-social-link{transition:none}}
 </style>
+<style id="ys-social-settings-admin-style">
+body.ys-admin-fullpage #v6AdminPanel #ysSocialSettings{max-width:1050px;padding:22px;border:1px solid #dfe8f4;border-radius:16px;background:#fff;color:#203650}
+#ysSocialSettings h2{margin:0 0 7px;color:#203650;font-size:20px}
+#ysSocialSettings>p{margin:0 0 18px;color:#657c99;font-size:13px;line-height:1.6}
+.ys-social-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.ys-social-settings-grid label{display:flex;flex-direction:column;gap:7px;color:#395775;font-size:12px;font-weight:800}
+.ys-social-settings-grid input{width:100%;min-width:0;padding:12px;border:1px solid #d7e3f0;border-radius:10px;background:#fbfdff;color:#1c3552;box-sizing:border-box;font:inherit;font-weight:500}
+.ys-social-settings-grid input:focus-visible{outline:2px solid #2878cf;outline-offset:2px}
+.ys-social-settings-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:17px}
+#ysSocialStatus{font-size:12px;color:#657c99}
+@media(max-width:650px){.ys-social-settings-grid{grid-template-columns:1fr}.ys-social-settings-actions{align-items:stretch;flex-direction:column}.ys-social-settings-actions button{min-height:44px}}
+</style>
 </head>
 <body>
 <nav class="nav">
@@ -547,6 +559,17 @@ a.ys-social-link:hover{background:rgba(65,145,220,.14);border-color:rgba(116,190
 <div class="v6msg" id="v6LoginMsg">Masukkan password khusus Admin Yanstore, lalu tekan LOGIN ADMIN.</div>
 </div>
 <div id="v6AdminPanel">
+<section id="ysSocialSettings" class="ys-social-settings" aria-label="Pengaturan Media Sosial">
+<h2>🌐 Social Media Settings</h2>
+<p>Atur tautan Instagram, Threads, TikTok, dan Facebook. Perubahan akan langsung diperbarui di footer toko.</p>
+<div class="ys-social-settings-grid">
+<label>Instagram URL<input id="ysSocialInstagram" type="url" inputmode="url" placeholder="https://www.instagram.com/username/"></label>
+<label>Threads URL<input id="ysSocialThreads" type="url" inputmode="url" placeholder="https://www.threads.net/@username"></label>
+<label>TikTok URL<input id="ysSocialTiktok" type="url" inputmode="url" placeholder="https://www.tiktok.com/@username"></label>
+<label>Facebook URL<input id="ysSocialFacebook" type="url" inputmode="url" placeholder="https://www.facebook.com/username"></label>
+</div>
+<div class="ys-social-settings-actions"><button type="button" id="ysSocialSave" class="v6primary">SIMPAN PENGATURAN SOSIAL MEDIA</button><span id="ysSocialStatus" role="status" aria-live="polite">Memuat pengaturan...</span></div>
+</section>
 <section class="ys-promo-center"><h2>🎯 Pusat Promosi</h2><p>Kelola banner dan diskon di satu tempat. Buka hanya bagian yang ingin diedit.</p><div id="ysPromoCenter"><details class="ys-promo-fold" id="ysBannerFold"><summary>🎞️ Banner & Pengumuman</summary>
 <section class="ys-promo-admin" id="ysPromoAdmin"><h3>🎞️ Kelola Banner Promo</h3><p>Isi 3 slide promo. Upload gambar atau tempel URL gambar, lalu simpan agar tampil untuk semua pengunjung.</p><div id="ysPromoEditor"></div><button type="button" id="ysPromoSave">💾 SIMPAN BANNER PROMO</button><p id="ysPromoAdminMsg" role="status"></p></section></details></div></section>
 
@@ -593,10 +616,10 @@ a.ys-social-link:hover{background:rgba(65,145,220,.14);border-color:rgba(116,190
 <h4>FOLLOW US</h4>
 <p class="ys-footer-social-intro">Ikuti media sosial YANSTORE untuk promo dan info terbaru.</p>
 <div class="ys-social-grid">
-<a class="ys-social-link ys-social-instagram" href="https://www.instagram.com/yanstore_appprem/" target="_blank" rel="noopener noreferrer" aria-label="Instagram YANSTORE"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="ys-social-dot" cx="17.5" cy="6.5" r="1"/></svg></span><span><strong>Instagram</strong><small>@yanstore_appprem</small></span><b aria-hidden="true">↗</b></a>
-<a class="ys-social-link ys-social-threads" href="https://www.threads.net/@yanstore_appprem" target="_blank" rel="noopener noreferrer" aria-label="Threads YANSTORE"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.3 8.5c-.7-3.2-2.9-5-6.2-5-4.4 0-7.1 3.2-7.1 8.2 0 5.2 2.6 8.8 7.1 8.8 3.7 0 6.1-2 6.1-5.2 0-2.8-1.8-4.4-4.8-4.4-2.1 0-3.5 1-3.5 2.6 0 1.4 1.1 2.3 2.6 2.3 1.8 0 3-1.3 3.2-3.6.2-2.4-.8-4.2-2.9-4.8"/></svg></span><span><strong>Threads</strong><small>@yanstore_appprem</small></span><b aria-hidden="true">↗</b></a>
-<div class="ys-social-link ys-social-tiktok is-coming" aria-label="TikTok YANSTORE segera hadir"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3v11.2a4.2 4.2 0 1 1-3.3-4.1"/><path d="M14 3c.5 3.2 2.3 5.1 5.4 5.4"/></svg></span><span><strong>TikTok</strong><small>Segera hadir</small></span><span class="ys-social-soon">Soon</span></div>
-<div class="ys-social-link ys-social-facebook is-coming" aria-label="Facebook YANSTORE segera hadir"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-3H14V8c0-.9.4-1.5 1.7-1.5h1.9V3.8c-.8-.1-1.7-.2-2.6-.2-2.8 0-4.6 1.7-4.6 4.8v1.6H7.5v3h2.9v8"/></svg></span><span><strong>Facebook</strong><small>Segera hadir</small></span><span class="ys-social-soon">Soon</span></div>
+<a class="ys-social-link ys-social-instagram" data-ys-social-link="instagram" href="https://www.instagram.com/yanstore_appprem/" target="_blank" rel="noopener noreferrer" aria-label="Instagram YANSTORE"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="ys-social-dot" cx="17.5" cy="6.5" r="1"/></svg></span><span><strong>Instagram</strong><small>@yanstore_appprem</small></span><b aria-hidden="true">↗</b></a>
+<a class="ys-social-link ys-social-threads" data-ys-social-link="threads" href="https://www.threads.net/@yanstore_appprem" target="_blank" rel="noopener noreferrer" aria-label="Threads YANSTORE"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.3 8.5c-.7-3.2-2.9-5-6.2-5-4.4 0-7.1 3.2-7.1 8.2 0 5.2 2.6 8.8 7.1 8.8 3.7 0 6.1-2 6.1-5.2 0-2.8-1.8-4.4-4.8-4.4-2.1 0-3.5 1-3.5 2.6 0 1.4 1.1 2.3 2.6 2.3 1.8 0 3-1.3 3.2-3.6.2-2.4-.8-4.2-2.9-4.8"/></svg></span><span><strong>Threads</strong><small>@yanstore_appprem</small></span><b aria-hidden="true">↗</b></a>
+<a class="ys-social-link ys-social-tiktok is-coming" data-ys-social-link="tiktok" href="#" aria-label="TikTok YANSTORE segera hadir" aria-disabled="true"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3v11.2a4.2 4.2 0 1 1-3.3-4.1"/><path d="M14 3c.5 3.2 2.3 5.1 5.4 5.4"/></svg></span><span><strong>TikTok</strong><small>Segera hadir</small></span><span class="ys-social-soon">Soon</span></div>
+<a class="ys-social-link ys-social-facebook is-coming" data-ys-social-link="facebook" href="#" aria-label="Facebook YANSTORE segera hadir" aria-disabled="true"><span class="ys-social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-3H14V8c0-.9.4-1.5 1.7-1.5h1.9V3.8c-.8-.1-1.7-.2-2.6-.2-2.8 0-4.6 1.7-4.6 4.8v1.6H7.5v3h2.9v8"/></svg></span><span><strong>Facebook</strong><small>Segera hadir</small></span><span class="ys-social-soon">Soon</span></a>
 </div>
 </div>
 </div>
@@ -6345,5 +6368,83 @@ load().then(()=>{if(!document.hidden){window.setTimeout(openPromoPopup,1400);}})
   <div class="ysp-bottom"><span class="ysp-hint">Temukan penawaran pilihan Yanstore</span><div class="ysp-dots" id="ysPromoPopupDots"></div></div>
  </section>
 </div>
+<script id="ys-social-settings-script">
+(function(){
+'use strict';
+const base='https://ivnohbhlahevaihunmbp.supabase.co';
+const bucket='product-logos',path='yanstore-social-links.json';
+const defaults={
+ instagram:'https://www.instagram.com/yanstore_appprem/',
+ threads:'https://www.threads.net/@yanstore_appprem',
+ tiktok:'',
+ facebook:''
+};
+const ids={instagram:'ysSocialInstagram',threads:'ysSocialThreads',tiktok:'ysSocialTiktok',facebook:'ysSocialFacebook'};
+const labels={instagram:'Instagram',threads:'Threads',tiktok:'TikTok',facebook:'Facebook'};
+const url=base+'/storage/v1/object/public/'+bucket+'/'+path;
+const $=id=>document.getElementById(id);
+function safeUrl(value){
+ const raw=String(value||'').trim();if(!raw)return '';
+ try{const parsed=new URL(raw);return parsed.protocol==='https:'?parsed.href:'';}catch(_){return '';}
+}
+function displayName(value,fallback){
+ if(!value)return fallback;
+ try{const u=new URL(value);const part=decodeURIComponent(u.pathname.split('/').filter(Boolean).pop()||'');return part?'@'+part.replace(/^@/,''):fallback;}catch(_){return fallback;}
+}
+function applyLinks(data){
+ Object.keys(ids).forEach(key=>{
+  const href=safeUrl(data?.[key]??defaults[key]);
+  const anchor=document.querySelector('[data-ys-social-link="'+key+'"]');
+  if(!anchor)return;
+  const small=anchor.querySelector('small'),soon=anchor.querySelector('.ys-social-soon'),arrow=anchor.querySelector('b');
+  if(href){
+   anchor.href=href;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.classList.remove('is-coming');anchor.removeAttribute('aria-disabled');
+   if(small)small.textContent=displayName(href,labels[key]);
+   if(soon)soon.remove();
+   if(!arrow){const mark=document.createElement('b');mark.setAttribute('aria-hidden','true');mark.textContent='↗';anchor.append(mark);}
+  }else{
+   anchor.href='#';anchor.removeAttribute('target');anchor.removeAttribute('rel');anchor.classList.add('is-coming');anchor.setAttribute('aria-disabled','true');
+   if(small)small.textContent='Segera hadir';
+   if(!soon){const badge=document.createElement('span');badge.className='ys-social-soon';badge.textContent='Soon';anchor.append(badge);}
+   if(arrow)arrow.remove();
+  }
+ });
+}
+async function loadPublic(){
+ try{const r=await fetch(url+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return defaults;const data=await r.json();return {...defaults,...data};}catch(_){return defaults;}
+}
+async function init(){
+ const data=await loadPublic();applyLinks(data);
+ Object.keys(ids).forEach(key=>{const input=$(ids[key]);if(input)input.value=safeUrl(data[key]);});
+ const save=$('ysSocialSave'),status=$('ysSocialStatus');
+ if(!save)return;
+ save.addEventListener('click',async()=>{
+  let session=null;try{session=typeof v6Session!=='undefined'?v6Session:null;}catch(_){}
+  if(!session?.access_token){status.textContent='Login admin diperlukan sebelum menyimpan.';return;}
+  const next={};
+  for(const key of Object.keys(ids)){
+   const raw=$(ids[key]).value.trim(),valid=safeUrl(raw);
+   if(raw&&!valid){status.textContent='URL '+labels[key]+' harus menggunakan https://';$(ids[key]).focus();return;}
+   next[key]=valid;
+  }
+  save.disabled=true;status.textContent='Menyimpan pengaturan...';
+  try{
+   const response=await fetch(base+'/storage/v1/object/'+bucket+'/'+path,{
+    method:'POST',
+    headers:{apikey:'sb_publishable_uyzGj6RZJfhDdGqf2rAldg_NRQTNEZH',Authorization:'Bearer '+session.access_token,'Content-Type':'application/json','cache-control':'public, max-age=60','x-upsert':'true'},
+    body:JSON.stringify({...next,updatedAt:new Date().toISOString()})
+   });
+   if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.message||error.error||'Gagal menyimpan ke penyimpanan Supabase');}
+   applyLinks(next);status.textContent='✓ Tersimpan. Footer toko sudah diperbarui.';
+  }catch(error){status.textContent='Gagal menyimpan: '+error.message;}
+  finally{save.disabled=false;}
+ });
+}
+document.addEventListener('click',event=>{
+ const link=event.target.closest('.ys-social-link.is-coming');if(link)event.preventDefault();
+});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 </body>
 </html>
