@@ -6372,7 +6372,7 @@ load().then(()=>{if(!document.hidden){window.setTimeout(openPromoPopup,1400);}})
 (function(){
 'use strict';
 const base='https://ivnohbhlahevaihunmbp.supabase.co';
-const bucket='product-logos',path='yanstore-social-links.json';
+const bucket='product-logos',path='yanstore-social-links.png';
 const defaults={
  instagram:'https://www.instagram.com/yanstore_appprem/',
  threads:'https://www.threads.net/@yanstore_appprem',
@@ -6410,8 +6410,30 @@ function applyLinks(data){
   }
  });
 }
+async function encodeManifest(data){
+ const bytes=new TextEncoder().encode(JSON.stringify(data));
+ const width=256,height=Math.ceil((bytes.length+4)/(width*3));
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext('2d');const image=ctx.createImageData(width,height);
+ const payload=new Uint8Array(4+bytes.length);new DataView(payload.buffer).setUint32(0,bytes.length);payload.set(bytes,4);
+ for(let i=0;i<payload.length;i++){const pixel=Math.floor(i/3)*4+(i%3);image.data[pixel]=payload[i];}
+ for(let i=3;i<image.data.length;i+=4)image.data[i]=255;
+ ctx.putImageData(image,0,0);
+ return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Gagal mengemas pengaturan sosial media')),'image/png'));
+}
+async function decodeManifest(blob){
+ const bitmap=await createImageBitmap(blob);const canvas=document.createElement('canvas');
+ canvas.width=bitmap.width;canvas.height=bitmap.height;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);bitmap.close?.();
+ const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+ const bytes=new Uint8Array(Math.floor(pixels.length/4)*3);
+ for(let i=0;i<bytes.length;i++)bytes[i]=pixels[Math.floor(i/3)*4+(i%3)];
+ const size=new DataView(bytes.buffer).getUint32(0);
+ if(size<1||size>bytes.length-4)throw Error('Konfigurasi sosial media tidak valid');
+ return JSON.parse(new TextDecoder().decode(bytes.slice(4,4+size)));
+}
 async function loadPublic(){
- try{const r=await fetch(url+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return defaults;const data=await r.json();return {...defaults,...data};}catch(_){return defaults;}
+ try{const r=await fetch(url+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return defaults;const data=await decodeManifest(await r.blob());return {...defaults,...data};}catch(_){return defaults;}
 }
 async function init(){
  const data=await loadPublic();applyLinks(data);
@@ -6431,8 +6453,8 @@ async function init(){
   try{
    const response=await fetch(base+'/storage/v1/object/'+bucket+'/'+path,{
     method:'POST',
-    headers:{apikey:'sb_publishable_uyzGj6RZJfhDdGqf2rAldg_NRQTNEZH',Authorization:'Bearer '+session.access_token,'Content-Type':'application/json','cache-control':'public, max-age=60','x-upsert':'true'},
-    body:JSON.stringify({...next,updatedAt:new Date().toISOString()})
+    headers:{apikey:'sb_publishable_uyzGj6RZJfhDdGqf2rAldg_NRQTNEZH',Authorization:'Bearer '+session.access_token,'Content-Type':'image/png','cache-control':'public, max-age=60','x-upsert':'true'},
+    body:await encodeManifest({...next,updatedAt:new Date().toISOString()})
    });
    if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.message||error.error||'Gagal menyimpan ke penyimpanan Supabase');}
    applyLinks(next);status.textContent='✓ Tersimpan. Footer toko sudah diperbarui.';
