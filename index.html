@@ -5348,9 +5348,41 @@ window.YANSTORE_CHAT_CONFIG = {
    const el=document.createElement('div');el.innerHTML=card;
    if((el.querySelector('.stock')?.textContent||'').trim().toUpperCase()==='HABIS'){alert('Stok produk sedang habis.');return;}
    const product=el.querySelector('h3')?.textContent?.trim()||'Produk YanStore';
-   const price=el.querySelector('.price')?.textContent?.trim()||'Pilih paket di detail';
-   if(typeof window.v6925Open==='function')window.v6925Open({product,package:'Pilih paket / konfirmasi ke admin',price});
-   else window.ysOpenProduct(i);
+   const id=el.querySelector('.v64-variant-btn')?.getAttribute('onclick')?.match(/\((\d+)\)/)?.[1];
+   const choices=id?v64VariantsFor(Number(id)):[];
+   const dialog=document.createElement('dialog');
+   dialog.style.cssText='background:#101b30;color:#fff;border:1px solid #334155;border-radius:20px;padding:22px;width:min(420px,90vw);max-height:80vh;overflow:auto';
+   const title=document.createElement('h2');
+   title.textContent=product;
+   dialog.append(title);
+   const hint=document.createElement('p');
+   hint.textContent='Pilih paket untuk membayar via QRIS. Admin akan memverifikasi pembayaran.';
+   hint.style.cssText='font-size:14px;color:#cad5e7;margin:10px 0';
+   dialog.append(hint);
+   function action(label,fn,bg){
+     const button=document.createElement('button');
+     button.type='button'; button.textContent=label;
+     button.style.cssText='display:block;width:100%;padding:14px;text-align:left;color:white;border:0;border-radius:12px;margin-top:10px;font-weight:700;cursor:pointer;background:'+bg;
+     button.onclick=()=>{dialog.close();fn()};
+     dialog.append(button);
+   }
+   let count=0;
+   for(const v of choices){
+     const price=String(v.price||'').trim().replace(/^rp\.?\s*/i,'');
+     if(String(v.stock_status).toUpperCase()!=='READY'||(v.stock_quantity!=null&&Number(v.stock_quantity)<=0)||!/^([0-9]{1,9}|[0-9]{1,3}(\.[0-9]{3}){1,2})$/.test(price))continue;
+     const amount=Number(price.replaceAll('.',''));
+     if(!amount)continue;
+     count++;
+     action(v.name+' · Rp'+amount.toLocaleString('id-ID'),()=>{
+       window.v6926AddItem({key:String(v.id),variantId:v.id,productId:v.product_id,product,package:v.name,price:amount,status:'READY'});
+       window.v6926OpenCart();
+     },'#0f766e');
+   }
+   if(!count)hint.textContent='Belum ada paket yang bisa dibayar lewat QRIS. Silakan hubungi admin lewat WhatsApp.';
+   action('Kembali ke katalog',()=>{},'#334155');
+   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+   document.body.append(dialog);
+   dialog.showModal();
  };
  window.ysShareProduct=async function(i){
    const el=document.createElement('div');el.innerHTML=detailCards[i]||'';
@@ -5376,7 +5408,7 @@ window.YANSTORE_CHAT_CONFIG = {
      const src=img?.getAttribute('src')||'';
      const isUploaded=/^https?:\/\//i.test(src)&&/supabase\.co\/storage\//i.test(src);
      const thumb=img ? '<img loading="lazy" referrerpolicy="no-referrer" class="'+(isUploaded?'':'ys-logo-placeholder')+'" src="'+src.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" onerror="this.style.display=\'none\';this.insertAdjacentHTML(\'afterend\',\'<span class=ys-initial>📦</span>\')">' : '<span class="ys-initial">'+(fallback?.textContent||'📦')+'</span>';
-     return {i,name,html:'<article class="card ys-market-card"><div class="ys-market-thumb">'+thumb+'<span class="ys-market-tag">'+(status==='HABIS'?'HABIS':status==='RESTOCK'?'RESTOCK':'READY')+'</span></div><div class="ys-market-body"><h3>'+name.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</h3><div class="ys-market-price">'+price.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><div class="ys-market-meta">'+(pack||'Lihat detail & pesan').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><button class="ys-market-detail" type="button" onclick="ysOpenProduct('+i+')">LIHAT DETAIL</button><button class="ys-market-qr" type="button" '+(status==='HABIS'?'disabled title="Stok habis"':'onclick="ysPayProduct('+i+')"')+'>💳 BAYAR QRIS</button><button class="ys-market-share" type="button" onclick="ysShareProduct('+i+')">🔗 BAGIKAN PRODUK</button></div></article>'};
+     return {i,name,html:'<article class="card ys-market-card"><div class="ys-market-thumb">'+thumb+'<span class="ys-market-tag">'+(status==='HABIS'?'HABIS':status==='RESTOCK'?'RESTOCK':'READY')+'</span></div><div class="ys-market-body"><h3>'+name.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</h3><div class="ys-market-price">'+price.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><div class="ys-market-meta">'+(pack||'Lihat detail & pesan').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><button class="ys-market-detail" type="button" onclick="ysOpenProduct('+i+')">LIHAT DETAIL</button><button class="ys-market-qr" type="button" '+(status==='HABIS'?'disabled title="Stok habis"':'onclick="ysPayProduct('+i+')"')+'>PILIH PAKET QRIS</button><button class="ys-market-share" type="button" onclick="ysShareProduct('+i+')">🔗 BAGIKAN PRODUK</button></div></article>'};
    });
    const q=(document.getElementById('search')?.value||'').toLowerCase().trim();
    const cat=document.getElementById('category')?.value||'all';
