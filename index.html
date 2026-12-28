@@ -1173,7 +1173,7 @@ window.v64OpenVariants=function(productId){
     const status=(v.stock_status||'READY').toUpperCase(), cls=status.toLowerCase();
     const wa=v.wa_text||`Halo Yanstore, saya mau order ${v.name}`;
     const stock=v64StockView(v);
-    return `<div class="v64-variant-card">
+    return `<div class="v64-variant-card" data-variant-id="${esc(String(v.id))}" data-product-id="${esc(String(v.product_id))}" data-price="${esc(String(v.price))}">
       <span class="v64-stock ${stock.cls}">${esc(stock.label)}</span>
       <h3>${esc(v.name)}</h3>
       <div class="v64-desc">${esc(v.description||'')}</div>
@@ -2411,7 +2411,7 @@ img{max-width:100%}
         const cls=status.toLowerCase();
         const wa=v.wa_text||`Halo Yanstore, saya mau order ${p.name} - ${v.name}`;
 
-        return `<div class="v64-variant-card">
+        return `<div class="v64-variant-card" data-variant-id="${esc(String(v.id))}" data-product-id="${esc(String(v.product_id))}" data-price="${esc(String(v.price))}">
           <span class="v64-stock ${cls}">${esc(status)}</span>
           <div class="v691-product-label">${esc(p.name||'Produk')}</div>
           <div class="v691-variant-name">${esc(v.name||'Paket')}</div>
@@ -5047,8 +5047,8 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boo
   <div id="v6926Items"></div>
   <div class="v6926-total"><span>Total item READY</span><b id="v6926Total">Rp0</b></div>
   <div class="v6926-actions">
-   <button id="v6926Checkout" class="v6926-checkout" type="button">💳 BAYAR KERANJANG VIA QRIS</button>
-   <button id="ysManualOrder" class="v6926-checkout" type="button" style="background:#0f766e">📦 BUAT NOMOR PESANAN (QRIS MANUAL)</button>
+   <button id="v6926Checkout" class="v6926-checkout" type="button">BAYAR QRIS · VERIFIKASI ADMIN</button>
+   <a href="semi-auto-order/checkout.html?history=1" style="color:#86efac;text-align:center;padding:10px">Riwayat pesanan QRIS</a>
    <button id="v6926Whatsapp" class="v6926-whatsapp" type="button">💬 PESAN KERANJANG VIA WHATSAPP</button>
   </div>
  </div>
@@ -5164,7 +5164,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boo
   function infoFromOrderButton(btn){
     const scope=btn.closest('.variant-card,.package-card,.paket-card,.v64-variant-card,.modal-content,.product-card,.card')||btn.parentElement;
     const text=clean(scope?.innerText||'');
-    let product=clean(btn.dataset.productName||btn.getAttribute('data-product-name')||'');
+    let product=clean(scope?.querySelector('.v691-product-label')?.textContent||btn.dataset.productName||btn.getAttribute('data-product-name')||'');
     let pack=clean(btn.dataset.variantName||btn.dataset.packageName||btn.getAttribute('data-variant-name')||'');
     let vid=btn.dataset.variantId||btn.getAttribute('data-variant-id')||scope?.dataset?.variantId||scope?.getAttribute?.('data-variant-id')||'';
     let pid=btn.dataset.productId||btn.getAttribute('data-product-id')||scope?.dataset?.productId||'';
@@ -5184,7 +5184,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boo
       }catch(_){}
     }
     if(!pack){
-      const t=scope?.querySelector('.variant-name,.package-name,.paket-name,h4,strong');
+      const t=scope?.querySelector('.v691-variant-name,.variant-name,.package-name,.paket-name,h4,strong');
       pack=clean(t?.textContent);
     }
     // Last-resort ID extraction from onclick source.
@@ -5248,22 +5248,14 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boo
     window.open('https://wa.me/6285783984748?text='+encodeURIComponent(msg),'_blank','noopener');
   });
 
-  document.getElementById('ysManualOrder').addEventListener('click',async()=>{
+  document.getElementById('v6926Checkout').addEventListener('click',async()=>{
     await fetchFresh();const items=[...cart.values()];
     if(!items.length||items.some(x=>!effectiveReady(x)))return toast('⚠️ Pilih produk READY dahulu');
     sessionStorage.setItem('yanstore_manual_checkout',JSON.stringify(items.map(x=>({product:x.product,package:x.package,price:num(x.price),variantId:x.variantId||null}))));
     window.location.href='semi-auto-order/checkout.html';
   });
 
-  document.getElementById('v6926Checkout').addEventListener('click',async()=>{
-    await fetchFresh(); const items=[...cart.values()];
-    if(!items.length||items.some(x=>!effectiveReady(x)))return toast('⚠️ Ada paket yang tidak READY');
-    const total=items.reduce((s,x)=>s+num(x.price),0);
-    const names=items.map(x=>x.product).join(', ');
-    const packs=items.map(x=>x.package).join(' + ');
-    v6926CloseCart();
-    if(typeof v6925Open==='function') v6925Open({product:names,package:packs,price:rupiah(total)});
-  });
+
 
   function subscribeRealtime(){
     const client=sb(); if(!client || !client.channel || channel)return;
