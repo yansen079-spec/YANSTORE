@@ -90,6 +90,28 @@ async function track() {
           tick()
         } else add(panel,'p',o.payment_status==='paid'?label:'Jangan transfer lagi. Hubungi admin jika sudah membayar.')
         whatsapp(o)
+        if(o.payment_status==='paid'){
+          const btn=add(panel,'button','Lihat kode produk')
+          const box=add(panel,'div','')
+          box.style.cssText='text-align:left;overflow-wrap:anywhere'
+          btn.onclick=async()=>{
+            if(box.children.length){box.replaceChildren();btn.textContent='Lihat kode produk';return}
+            btn.disabled=true
+            try{
+              const {data:rows,error}=await db.rpc('ys_my_codes',{p_invoice:o.order_code})
+              if(error||!Array.isArray(rows))throw Error()
+              if(!rows.length)add(box,'p','Belum ada kode otomatis. Hubungi admin untuk paket manual atau stok yang sedang diisi ulang.')
+              for(const row of rows){
+                const item=o.items.find(x=>String(x.variantId)===row.sku)
+                add(box,'p',item?item.product+' · '+item.package:'Kode produk')
+                add(box,'code',row.code).style.cssText='display:block;padding:14px;background:#09111f;border-radius:10px;color:#86efac;user-select:all'
+              }
+              if(rows.length)add(box,'p','Simpan kode secara pribadi. Buka kembali lewat Riwayat di browser ini.')
+            }catch{add(box,'p','Kode belum bisa dimuat. Coba lagi atau hubungi admin.')}
+            btn.disabled=false
+            btn.textContent='Sembunyikan'
+          }
+        }
         rendered=label
       }
       if(o.payment_status!=='pending' && (o.payment_status!=='paid'||o.fulfillment_status==='completed')) return
