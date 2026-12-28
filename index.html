@@ -4902,114 +4902,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boo
 
 
 <!-- YANSTORE V6.9.25 — Checkout QRIS YANSTORE -->
-<style id="v6925QrisCheckoutStyle">
-#v6925QrisModal{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,5,15,.86);backdrop-filter:blur(8px)}
-#v6925QrisModal.open{display:flex}
-.v6925-box{width:min(460px,100%);max-height:92vh;overflow:auto;background:#0c1120;border:1px solid rgba(139,92,246,.45);border-radius:22px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.55);color:#fff}
-.v6925-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:14px}
-.v6925-head h3{margin:0;font-size:20px} .v6925-close{border:0;background:#1d2435;color:#fff;border-radius:10px;padding:8px 11px;font-weight:900;cursor:pointer}
-.v6925-summary{background:#11182a;border:1px solid #293451;border-radius:14px;padding:13px;margin-bottom:14px}
-.v6925-row{display:flex;justify-content:space-between;gap:14px;padding:4px 0;font-size:13px;color:#b8c1d8} .v6925-row b{color:#fff;text-align:right}
-.v6925-total{font-size:16px!important;border-top:1px dashed #35415f;margin-top:7px;padding-top:10px!important} .v6925-total b{color:#22d3ee;font-size:19px}
-.v6925-qris{background:#fff;border-radius:16px;padding:8px;margin:0 auto 12px;max-width:330px} .v6925-qris img{display:block;width:100%;height:auto;border-radius:10px}
-.v6925-note{font-size:12px;line-height:1.5;color:#aab5cc;text-align:center;margin:10px 0 14px}
-.v6925-actions{display:grid;gap:9px} .v6925-paid,.v6925-wa{border:0;border-radius:12px;padding:13px 14px;font-weight:900;cursor:pointer;font-size:13px}
-.v6925-paid{background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff} .v6925-wa{background:#1f2937;color:#fff;border:1px solid #374151}
-.v6925-paybtn{width:100%;margin-top:7px!important;min-height:38px!important;border-radius:10px!important;border:1px solid rgba(34,211,238,.35)!important;background:rgba(34,211,238,.08)!important;color:#8be9ff!important;font-weight:900!important;cursor:pointer}
-@media(max-width:680px){.v6925-box{padding:16px;border-radius:18px}#v6925QrisModal{padding:10px}}
-</style>
 
-<div id="v6925QrisModal" aria-hidden="true">
- <div class="v6925-box">
-  <div class="v6925-head"><div><h3>💳 BAYAR VIA QRIS</h3><div style="font-size:12px;color:#9ca9c3;margin-top:4px">QRIS DANA Bisnis • YANSTORE</div></div><button class="v6925-close" type="button" onclick="v6925Close()">✕</button></div>
-  <div class="v6925-summary">
-   <div class="v6925-row"><span>Produk</span><b id="v6925Product">-</b></div>
-   <div class="v6925-row"><span>Paket</span><b id="v6925Package">-</b></div>
-   <div class="v6925-row v6925-total"><span>Total bayar</span><b id="v6925Total">-</b></div>
-  </div>
-  <div class="v6925-qris"><img alt="QRIS DANA Bisnis YANSTORE" src="qris-payment.jpg"></div>
-  <div class="v6925-note">Scan QRIS di atas dengan aplikasi pembayaran kamu. <b>Masukkan nominal sesuai Total Bayar</b>. QRIS ini masih QRIS statis, jadi website belum dapat memverifikasi pembayaran otomatis.</div>
-  <div class="v6925-actions">
-   <button class="v6925-paid" type="button" onclick="v6925ConfirmPaid()">✅ SAYA SUDAH BAYAR — KONFIRMASI WA</button>
-   <button class="v6925-wa" type="button" onclick="v6925Close()">BATAL / KEMBALI</button>
-  </div>
- </div>
-</div>
-
-<script id="v6925QrisCheckout">
-(function(){
- let current={product:'',package:'',price:''};
- function clean(s){return String(s||'').replace(/\s+/g,' ').trim()}
- function moneyFromText(s){
-   const m=clean(s).match(/Rp\s*[\d.,]+/i);
-   return m?m[0].replace(/\s+/g,''):'';
- }
- function getInfo(btn){
-   const scope=btn.closest('.variant-card,.package-card,.paket-card,.v64-variant-card,.modal-content,.product-card,.card') || btn.parentElement;
-   let text=clean(scope?.innerText||'');
-   let product='', pack='', price=moneyFromText(text);
-   // Prefer product object/data attributes if present.
-   product=clean(btn.dataset.productName||btn.getAttribute('data-product-name')||'');
-   pack=clean(btn.dataset.variantName||btn.dataset.packageName||btn.getAttribute('data-variant-name')||'');
-   if(!product){
-     const card=btn.closest('.product-card,.card,[data-product-id]');
-     const t=card?.querySelector('h2,h3,.product-name,.name,strong');
-     product=clean(t?.textContent);
-   }
-   // Modal usually contains product title.
-   if(!product){
-     const modal=btn.closest('[class*="modal"],[id*="modal"]');
-     const t=modal?.querySelector('h2,h3,.product-name,.name,strong');
-     product=clean(t?.textContent);
-   }
-   if(!pack){
-     const t=scope?.querySelector('.variant-name,.package-name,.paket-name,h4,h3,strong');
-     pack=clean(t?.textContent);
-   }
-   // Match known variants/products where available.
-   try{
-     if(typeof products!=='undefined'&&Array.isArray(products)){
-       const low=text.toLowerCase();
-       const p=products.find(x=>low.includes(clean(x?.name).toLowerCase()));
-       if(p) product=clean(p.name)||product;
-     }
-   }catch(_e){}
-   return {product:product||'Produk YANSTORE',package:pack||'Paket pilihan',price:price||'Lihat nominal paket'};
- }
- window.v6925Open=function(info){
-   current=info;
-   document.getElementById('v6925Product').textContent=info.product;
-   document.getElementById('v6925Package').textContent=info.package;
-   document.getElementById('v6925Total').textContent=info.price;
-   const m=document.getElementById('v6925QrisModal');m.classList.add('open');m.setAttribute('aria-hidden','false');
- };
- window.v6925Close=function(){const m=document.getElementById('v6925QrisModal');m.classList.remove('open');m.setAttribute('aria-hidden','true')};
- window.v6925ConfirmPaid=function(){
-   const msg=`Halo Admin YANSTORE 👋\n\nSaya sudah melakukan pembayaran via QRIS.\nProduk: ${current.product}\nPaket: ${current.package}\nTotal: ${current.price}\n\nMohon dicek pembayarannya ya. Saya akan kirim bukti transfer di WhatsApp.`;
-   window.open('https://wa.me/6285783984748?text='+encodeURIComponent(msg),'_blank','noopener');
- };
- document.addEventListener('keydown',e=>{if(e.key==='Escape')v6925Close()});
- document.getElementById('v6925QrisModal')?.addEventListener('click',e=>{if(e.target.id==='v6925QrisModal')v6925Close()});
-
- // Add QRIS as an extra payment option beside existing order buttons without replacing WhatsApp.
- function enhance(){
-   const candidates=[...document.querySelectorAll('button,a')];
-   for(const btn of candidates){
-     if(btn.dataset.v6925Done) continue;
-     const label=clean(btn.textContent).toLowerCase();
-     if(!(label.includes('pesan paket')||label==='pesan'||label.includes('pesan sekarang'))) continue;
-     if(btn.closest('#v6925QrisModal')||btn.closest('[id*="admin"],[class*="admin"]')) continue;
-     btn.dataset.v6925Done='1';
-     const pay=document.createElement('button');
-     pay.type='button';pay.className='v6925-paybtn';pay.textContent='💳 BAYAR VIA QRIS';
-     pay.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();v6925Open(getInfo(btn))});
-     btn.insertAdjacentElement('afterend',pay);
-   }
- }
- enhance();
- let tries=0; const timer=setInterval(()=>{enhance();if(++tries>30)clearInterval(timer)},700);
-})();
-</script>
 
 
 <!-- YANSTORE V6.9.26 — Keranjang Realtime -->
@@ -5224,7 +5117,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boo
       if(btn.dataset.v6926Done)continue;
       const label=clean(btn.textContent).toLowerCase();
       if(!(label.includes('pesan paket')||label==='pesan'||label.includes('pesan sekarang')))continue;
-      if(btn.closest('#v6926CartModal,#v6925QrisModal,[id*="admin"],[class*="admin"]'))continue;
+      if(btn.closest('#v6926CartModal,[id*="admin"],[class*="admin"]'))continue;
       btn.dataset.v6926Done='1';
       const cartBtn=document.createElement('button');cartBtn.type='button';cartBtn.className='v6926-add';cartBtn.textContent='🛒 TAMBAH KE KERANJANG';
       cartBtn.onclick=function(e){e.preventDefault();e.stopPropagation();window.v6926AddItem(infoFromOrderButton(btn));};
