@@ -1,35 +1,162 @@
-(()=>{'use strict';const $=id=>document.getElementById(id);let items=[];try{items=JSON.parse(sessionStorage.getItem('yanstore_manual_checkout')||'[]')}catch{}if(!Array.isArray(items)||!items.length){$('items').textContent='Keranjang kosong. Kembali ke toko dan pilih produk.';$('form').hidden=true;return}const money=n=>'Rp'+Number(n).toLocaleString('id-ID');const total=items.reduce((a,x)=>a+Number(x.price||0),0);$('items').textContent=items.map(x=>x.product+' — '+x.package+' ('+money(x.price)+')').join('\n');$('items').style.whiteSpace='pre-line';$('total').textContent='Estimasi: '+money(total);$('form').onsubmit=async e=>{e.preventDefault();const btn=e.currentTarget.querySelector('button');btn.disabled=true;$('message').textContent='Menyimpan pesanan...';try{const cfg=window.YANSTORE_CHAT_CONFIG||{supabaseUrl:'https://ivnohbhlahevaihunmbp.supabase.co',supabaseAnonKey:'sb_publishable_uyzGj6RZJfhDdGqf2rAldg_NRQTNEZH'};if(!window.supabase?.createClient)throw Error('Koneksi belum siap');const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});let {data:{session}}=await db.auth.getSession();if(!session){const a=await db.auth.signInAnonymously();if(a.error)throw a.error;session=a.data.session}if(!session)throw Error('Sesi pelanggan tidak tersedia');const contact=new FormData(e.currentTarget).get('contact');const {data,error}=await db.rpc('yanstore_submit_manual_order',{p_contact:contact,p_items:items,p_total:total});if(error)throw error;const code=data?.[0]?.code;if(!code)throw Error('Nomor pesanan tidak diterima');$('form').hidden=true;$('message').textContent='Pesanan tercatat. Pembayaran belum terverifikasi.';const result=$('result');result.hidden=false;const h=document.createElement('h2');h.textContent='Nomor Pesanan: '+code;const pay=document.createElement('div');pay.style.cssText='text-align:center';
-const title=document.createElement('h3');title.textContent='💳 Pembayaran QRIS YanStore';
-const due=document.createElement('div');due.style.cssText='font-size:24px;font-weight:800;margin:10px 0;color:#86efac';due.textContent='Bayar tepat: '+money(total);
-const warn=document.createElement('p');warn.className='muted';warn.textContent='QRIS ini statis. Setelah scan, masukkan nominal persis seperti di atas agar admin mudah memverifikasi.';
-const qr=document.createElement('div');qr.style.cssText='display:flex;justify-content:center;background:#fff;padding:14px;border-radius:14px;width:max-content;max-width:100%;margin:14px auto';
-pay.append(title,due,warn,qr);
-result.append(h,pay);
-const payload='00020101021126570011ID.DANA.WWW011893600915300088578102090008857810303UMI51440014ID.CO.QRIS.WWW0215ID10264864302870303UMI5204654053033605802ID5908YANSTORE6015Kota Jakarta Ti6105137906304B24F';
-if(window.QRCode){new QRCode(qr,{text:payload,width:260,height:260,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}else{qr.textContent='QRIS gagal dimuat. Refresh halaman atau hubungi admin.'}
-const steps=document.createElement('p');steps.style.cssText='line-height:1.6;text-align:left';steps.textContent='1. Scan QRIS.  2. Masukkan nominal '+money(total)+'.  3. Selesaikan pembayaran.  4. Kirim bukti ke admin.';
-const a=document.createElement('a');a.href='https://wa.me/6285783984748?text='+encodeURIComponent('Halo Admin YanStore, saya sudah bayar pesanan '+code+' sebesar '+money(total)+'. Saya akan kirim bukti pembayarannya di sini.');a.target='_blank';a.rel='noopener';a.style.cssText='display:block;text-align:center;background:#15803d;color:white;text-decoration:none;padding:13px;border-radius:9px;margin-top:14px;font-weight:700';a.textContent='✅ SAYA SUDAH BAYAR — KIRIM BUKTI';
-result.append(steps,a);
-const statusBox=document.createElement('div');statusBox.style.cssText='margin-top:14px;padding:12px;border:1px solid #334155;border-radius:10px;text-align:center;color:#cbd5e1';statusBox.textContent='Menunggu verifikasi pembayaran dari admin...';result.append(statusBox);
-let stopped=false;
-const showSuccess=state=>{
-  if(stopped)return;stopped=true;
-  pay.innerHTML='';
-  const ok=document.createElement('div');ok.style.cssText='padding:28px 10px;text-align:center';
-  const icon=document.createElement('div');icon.style.cssText='font-size:54px;margin-bottom:8px';icon.textContent='✅';
-  const t=document.createElement('h2');t.style.cssText='margin:0 0 8px;color:#86efac';t.textContent=state==='fulfilled'?'Pesanan Selesai':'Pembayaran Berhasil';
-  const d=document.createElement('p');d.style.cssText='margin:0;color:#cbd5e1';d.textContent=state==='fulfilled'?'Produk sudah diproses.':'Pembayaran sudah diverifikasi admin. Pesanan kamu sedang diproses.';
-  ok.append(icon,t,d);pay.append(ok);steps.remove();a.remove();statusBox.textContent='Status: '+(state==='fulfilled'?'SELESAI':'PAID / DIPROSES');statusBox.style.color='#86efac';statusBox.style.borderColor='#166534';
-};
-const checkStatus=async()=>{
-  if(stopped)return;
-  try{
-    const {data:sd,error:se}=await db.rpc('yanstore_customer_order_status',{p_checkout_code:code,p_contact:contact});
-    if(se)return;
-    const st=Array.isArray(sd)?sd[0]?.state:null;
-    if(st==='approved'||st==='fulfilled')showSuccess(st);
-    else if(st==='canceled'){stopped=true;pay.innerHTML='<div style="padding:26px 10px;text-align:center"><div style="font-size:48px">❌</div><h2 style="color:#fca5a5">Pesanan Dibatalkan</h2><p style="color:#cbd5e1">Hubungi admin jika kamu merasa sudah melakukan pembayaran.</p></div>';steps.remove();a.remove();statusBox.textContent='Status: DIBATALKAN';statusBox.style.color='#fca5a5';}
-  }catch{}
-};
-checkStatus();const poll=setInterval(()=>{if(stopped){clearInterval(poll);return}checkStatus()},4000);
-sessionStorage.removeItem('yanstore_manual_checkout')}catch(err){$('message').textContent='Belum berhasil membuat pesanan: '+err.message+'. Pastikan SQL setup sudah dijalankan.'}finally{btn.disabled=false}}})();
+(() => {
+'use strict'
+const $ = id => document.getElementById(id)
+const key = 'yanstore_manual_checkout'
+const money = n => 'Rp'+Number(n).toLocaleString('id-ID')
+const report = msg => $('message').textContent = msg
+function add(parent,tag,text) {
+  const el=document.createElement(tag)
+  el.textContent=text
+  parent.append(el)
+  return el
+}
+function remaining(created, now) {
+  return Math.max(0, Math.ceil((Date.parse(created)+900000-now)/1000))
+}
+function clock(seconds) {
+  return [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+const params = new URLSearchParams(location.search)
+const code = params.get('invoice')
+const historyMode = params.has('history')
+const cfg = window.YANSTORE_CHAT_CONFIG
+let db, buyer, busy=false
+const panel=$('result')
+const form=$('form')
+form.hidden=true
+async function connect(create=false) {
+  if(!db) db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{detectSessionInUrl:false}})
+  let {data:{session},error}=await db.auth.getSession()
+  if(error) throw error
+  if(!session && create) {
+    const login=await db.auth.signInAnonymously()
+    if(login.error) throw login.error
+    session=login.data.session
+  }
+  if(!session) throw Error('Buka riwayat dari browser yang dipakai saat memesan.')
+  buyer=session.user.id
+}
+function orders() {
+  return db.from('yanstore_orders').select('order_code,created_at,total_amount,items,payment_status,fulfillment_status')
+    .eq('customer_id',buyer).eq('payment_provider','manual_qris_v2')
+}
+function state(o) {
+  if(o.payment_status==='paid') return o.fulfillment_status==='completed'?'Selesai':'Lunas · sedang diproses'
+  if(o.payment_status!=='pending') return o.payment_status==='expired'?'Kedaluwarsa':'Pembayaran gagal'
+  return remaining(o.created_at,Date.now())?'Menunggu verifikasi':'Waktu habis · cek dengan admin'
+}
+function showItems(items,total) {
+  $('items').textContent=items.map(x=>x.product+' · '+x.package+' — '+money(x.price)).join('\n')
+  $('total').textContent=money(total)
+}
+function whatsapp(o) {
+  const link=add(panel,'a','Konfirmasi ke admin via WhatsApp')
+  link.className='action'
+  link.href='https://wa.me/'+cfg.whatsappNumber+'?text='+encodeURIComponent('Halo Yanstore, mohon cek invoice '+o.order_code+' senilai '+money(o.total_amount)+'.')
+}
+async function track() {
+  $('heading').textContent='Invoice '+code
+  let rendered=''
+  async function refresh() {
+    try {
+      const {data:o,error}=await orders().eq('order_code',code).single()
+      if(error||!o) throw Error()
+      showItems(o.items,o.total_amount)
+      const label=state(o)
+      report(label)
+      panel.hidden=false
+      if(rendered!==label) {
+        panel.replaceChildren()
+        if(o.payment_status==='pending' && remaining(o.created_at,Date.now())>0) {
+          const timer=add(panel,'strong','')
+          const qr=add(panel,'div','')
+          qr.className='qr'
+          const payload='00020101021126570011ID.DANA.WWW011893600915300088578102090008857810303UMI51440014ID.CO.QRIS.WWW0215ID10264864302870303UMI5204654053033605802ID5908YANSTORE6015Kota Jakarta Ti6105137906304B24F'
+          if(window.QRCode) new QRCode(qr,{text:payload,width:232,height:232,correctLevel:QRCode.CorrectLevel.M})
+          else qr.textContent='QRIS gagal dimuat. Hubungi admin.'
+          add(panel,'p','Pastikan penerima YANSTORE. Masukkan '+money(o.total_amount)+' di aplikasi pembayaran. Jika sudah membayar, jangan bayar lagi. Kirim bukti ke admin untuk verifikasi manual.')
+          function tick(){
+            const left=remaining(o.created_at,Date.now())
+            if(!timer.isConnected) return
+            if(!left) {
+              panel.replaceChildren()
+              add(panel,'p','Waktu habis. Jangan transfer lagi. Hubungi admin jika sudah membayar.')
+              whatsapp(o)
+              return
+            }
+            timer.textContent='Sisa waktu bayar · '+clock(left)
+            setTimeout(tick,1000)
+          }
+          tick()
+        } else add(panel,'p',o.payment_status==='paid'?label:'Jangan transfer lagi. Hubungi admin jika sudah membayar.')
+        whatsapp(o)
+        rendered=label
+      }
+      if(o.payment_status!=='pending' && (o.payment_status!=='paid'||o.fulfillment_status==='completed')) return
+    } catch {
+      report('Status belum bisa dicek. Jangan bayar ulang. Mencoba lagi…')
+      panel.replaceChildren()
+      panel.hidden=true
+      rendered=''
+    }
+    setTimeout(refresh,12000)
+  }
+  await refresh()
+}
+async function start(){
+  if(code||historyMode) {
+    $('items').textContent=''
+    $('note').hidden=true
+    await connect()
+    if(code) return track()
+    $('heading').textContent='Riwayat pesanan'
+    const {data,error}=await orders().order('created_at',{ascending:false}).limit(50)
+    if(error) throw error
+    report(data.length?'50 pesanan terakhir atau kurang · sesi browser ini':'Belum ada invoice di sesi ini.')
+    for(const o of data) {
+      const a=add($('items'),'a',o.order_code+' · '+money(o.total_amount)+'\n'+new Date(o.created_at).toLocaleString('id-ID')+' · '+state(o))
+      a.className='entry'
+      a.href='?invoice='+encodeURIComponent(o.order_code)
+    }
+    return
+  }
+  const raw=sessionStorage.getItem(key)
+  const items=JSON.parse(raw||'[]')
+  if(!items.length||items.some(x=>!x.variantId||!Number.isSafeInteger(x.price)||x.price<=0)){
+    $('items').textContent='Pilih ulang paket dari toko atau pesan melalui WhatsApp.'
+    return
+  }
+  const total=items.reduce((a,x)=>a+x.price,0)
+  showItems(items,total)
+  form.hidden=false
+  form.onsubmit=async e=>{
+    e.preventDefault()
+    if(busy) return
+    const phone=form.elements.contact.value.replace(/[\s()+-]/g,'')
+    if(!/^(08|628)\d{8,11}$/.test(phone)) return report('Masukkan nomor WhatsApp Indonesia yang valid.')
+    busy=true
+    const btn=form.querySelector('button')
+    btn.disabled=true
+    report('Memeriksa harga dan stok…')
+    try {
+      await connect(true)
+      const requestKey=key+'_request'
+      let saved=JSON.parse(sessionStorage.getItem(requestKey)||'null')
+      if(!saved||saved.cart!==raw) {
+        saved={cart:raw,id:crypto.randomUUID()}
+        sessionStorage.setItem(requestKey,JSON.stringify(saved))
+      }
+      const {data,error}=await db.rpc('ys_checkout_v2',{p_phone:phone,p_ids:items.map(x=>String(x.variantId)),p_expected:total,p_request:saved.id})
+      if(error||!data) throw error||Error()
+      sessionStorage.removeItem(key)
+      sessionStorage.removeItem(requestKey)
+      location.replace('?invoice='+encodeURIComponent(data))
+    } catch(err){
+      report(err?.code==='P0001'?err.message:'Invoice belum terkonfirmasi. Cek riwayat sebelum mencoba lagi.')
+      busy=false
+      btn.disabled=false
+    }
+  }
+}
+start().catch(()=>report('Tidak bisa memuat pesanan. Buka dari browser awal atau hubungi admin.'))
+})()
